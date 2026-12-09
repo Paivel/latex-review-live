@@ -178,7 +178,12 @@ export function tokenize(s: string, look: Lookup = {}, base = 0): Inline[] {
       if (CMPD.test(name)) {
         const a = args(s, j, 1);
         const key = (a.braces[0] ?? "").trim();
-        atom({ t: "atom", src: s.slice(i, a.end), kind: "cmpd", show: look.labels?.get(key) ?? key });
+        // The number LaTeX gave it (chemnum writes it to the .aux, read as cmpd:<key>); the key itself before a build.
+        // A list (\\cmpd{a,b}) shows each number; a mark's style ending (amine.a.num) is not part of its key.
+        const num = (k: string) => look.labels?.get("cmpd:" + k.trim().replace(/\.(?:num|dash|letter)$/, "")) ?? look.labels?.get(k.trim());
+        const parts = key.split(",").map((k) => num(k));
+        const show = parts.every((v) => v !== undefined) ? parts.join(", ") : key;
+        atom({ t: "atom", src: s.slice(i, a.end), kind: "cmpd", show });
         i = a.end;
         continue;
       }

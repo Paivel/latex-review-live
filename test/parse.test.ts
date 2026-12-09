@@ -47,6 +47,29 @@ describe("live preview", () => {
     expect(look("\\ref{nope}")).toBe("??");
   });
 
+  it("shows compound numbers from chemnum's .aux lines", () => {
+    const refs = noRefs();
+    // As chemnum and Reactio Draw's \rcmpd write them (pdfLaTeX, chemnum 1.x).
+    readAux(String.raw`\chemnum@cmpd {ketone}{1}{1}{}{}{}{}{\bfseries }
+\chemnum@cmpd {amine}{2}{2}{}{}{}{}{\bfseries }
+\chemnum@subcmpd {amine}{a}{1}{a}
+\chemnum@cmpd {pp}{3}{3}{}{}{}{.}{\bfseries }
+\chemnum@subcmpd {pp}{x}{1}{1}
+\chemnum@cmpd {qq}{4}{4}{}{}{}{-}{\bfseries }
+\chemnum@subcmpd {qq}{x}{1}{1}
+\cmpdser@aux{A}{cat}{A}
+\cmpdser@aux{I}{int}{II}
+\newlabel{fig:a}{{1}{1}{}{figure.1}{}}`, refs);
+    expect(refs.labels.get("cmpd:ketone")).toBe("1");
+    expect(refs.labels.get("cmpd:amine.a")).toBe("2a");
+    expect(refs.labels.get("cmpd:pp.x")).toBe("3.1");
+    expect(refs.labels.get("cmpd:qq.x")).toBe("4-1");
+    expect(refs.labels.get("cmpd:A:cat")).toBe("A");
+    expect(refs.labels.get("cmpd:I:int")).toBe("II");
+    expect(refs.labels.get("fig:a")).toBe("1");
+    expect(look("\\rcmpd{ketone}, \\cmpd{amine.a}, \\rcmpd{pp.x.num}", refs)).toBe("1, 2a, 3.1");
+  });
+
   it("conceals math symbols and scripts", () => {
     expect(look("$\\alpha \\to \\beta^2 + x_{12}$")).toBe("α → β² + x₁₂");
     expect(look("$\\frac{a}{b} + \\frac{x+1}{2}$")).toBe("a/b + (x+1)/2");

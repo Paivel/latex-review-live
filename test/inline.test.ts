@@ -27,6 +27,12 @@ describe("inline", () => {
     };
     check(tokenize(s));
   });
+  it("shows compound numbers, or the key before a build", () => {
+    const labels = new Map([["cmpd:ketone", "1"], ["cmpd:amine.a", "2a"], ["cmpd:A:cat", "A"], ["ketone", "fig"]]);
+    const t = tokenize(String.raw`\rcmpd{ketone}\rcmpd{amine.a.num}\rcmpd{A:cat}\cmpd{ketone,amine.a}\rcmpd{ether}`, { labels });
+    expect(t.map((n) => (n.t === "atom" ? n.show : ""))).toEqual(["1", "2a", "A", "1, 2a", "ether"]);
+  });
+
   it("shows cites and refs", () => {
     const t = tokenize(String.raw`\cite{a,b,c,z}\ref{f}`, { cites: new Map([["a", "1"], ["b", "2"], ["c", "3"]]), labels: new Map([["f", "2"]]) });
     expect(t.map((n) => (n.t === "atom" ? n.show : ""))).toEqual(["1–3,?", "2"]);

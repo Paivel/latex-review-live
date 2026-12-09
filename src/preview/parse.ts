@@ -485,14 +485,14 @@ class Parser {
       return u.end;
     }
 
-    if (name === "cmpd" || name === "refcmpd" || name === "cmpdref") {
+    if (name === "cmpd" || name === "rcmpd" || name === "refcmpd" || name === "cmpdref") {
       let e = after;
       const o = this.optional(e);
       if (o) e = o.end;
       const g = this.group(e);
       if (!g) return ne;
       const keys = this.inner(g).split(",").map((k) => k.trim()).filter(Boolean);
-      this.replace(i, g.end, keys.map((k) => this.refs.labels.get("cmpd:" + k) ?? k).join(", "), [i, g.end], "bold");
+      this.replace(i, g.end, keys.map((k) => this.refs.labels.get("cmpd:" + k.replace(/\.(?:num|dash|letter)$/, "")) ?? k).join(", "), [i, g.end], "bold");
       return g.end;
     }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.11
+
+- Visual editor and PDF view: compound numbers from chemnum are read from the `.aux`, so `\rcmpd{ketone}` and `\cmpd{ketone}` show **1** after a build instead of the key, in the text, in captions and on Reactio Draw figures. Sub-numbers (2a, 3.1, 4-1) and Reactio Draw's series (A, B…; I, II…) are read too; before the first build the key is shown as before.
+
 ## 0.5.10
 
 - Track changes: lines are compared first and words only inside rewritten lines, so a block that went away or came in (a figure moved elsewhere, a new paragraph) shows as one deletion or insertion instead of being matched word by word with the lines around it.
